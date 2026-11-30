@@ -12,8 +12,8 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 
-import { Public } from "../../../../identidad/usuarios/infraestructure/security/";
-import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/jwt-auth.guard";
+import { Public } from "../../../../identidad/usuarios/infraestructure/security/public.decorator";
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 
 import { GuardarBalanceHidricoUseCase } from "../../application/use-cases/guardar-balance-hidrico.use-case";
 import { ListarBalanceHidricoUseCase } from "../../application/use-cases/listar-balance-hidrico.use-case";
