@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Req,
 } from "@nestjs/common";
 import { DataSource } from "typeorm";
@@ -20,6 +21,8 @@ import { CrearPermisoUseCase } from "../../aplication/use-cases/crear-permiso.us
 import { ActualizarPermisoUseCase } from "../../aplication/use-cases/actualizar-permiso.usecase";
 import { EliminarPermisoUseCase } from "../../aplication/use-cases/eliminar-permiso.usecase";
 
+import { AdministrarPermisosUseCase } from "../../aplication/use-cases/administrar-permisos.usecase";
+import { ReemplazarPermisosDto } from "../../aplication/dto/reemplazar-permisos.dto";
 import { CreatePermisoDto } from "../../aplication/dto/create-permiso.dto";
 import { UpdatePermisoDto } from "../../aplication/dto/update-permiso.dto";
 
@@ -29,6 +32,7 @@ export class PermisosController {
     private readonly crearPermiso: CrearPermisoUseCase,
     private readonly actualizarPermiso: ActualizarPermisoUseCase,
     private readonly eliminarPermiso: EliminarPermisoUseCase,
+    private readonly administrar: AdministrarPermisosUseCase,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -41,6 +45,33 @@ export class PermisosController {
   }
 
   // Administrar el catálogo y las asignaciones es exclusivo del administrador: si no, cualquiera podría darse permisos.
+  // ── Pantalla de casillas (Usuarios → Permisos) ──
+  // Las rutas fijas van antes que ":id" para que no se confundan con un id.
+
+  @Roles(RolNombre.ADMINISTRADOR)
+  @Get("matriz")
+  matriz() {
+    return this.administrar.matriz();
+  }
+
+  @Roles(RolNombre.ADMINISTRADOR)
+  @Put("roles/:rolId")
+  reemplazarRol(@Param("rolId", ParseIntPipe) rolId: number, @Body() dto: ReemplazarPermisosDto) {
+    return this.administrar.reemplazarRol(rolId, dto.claves);
+  }
+
+  @Roles(RolNombre.ADMINISTRADOR)
+  @Get("usuarios/:usuarioId")
+  deUsuario(@Param("usuarioId", ParseIntPipe) usuarioId: number) {
+    return this.administrar.deUsuario(usuarioId);
+  }
+
+  @Roles(RolNombre.ADMINISTRADOR)
+  @Put("usuarios/:usuarioId")
+  reemplazarUsuario(@Param("usuarioId", ParseIntPipe) usuarioId: number, @Body() dto: ReemplazarPermisosDto) {
+    return this.administrar.reemplazarUsuario(usuarioId, dto.claves);
+  }
+
   @Roles(RolNombre.ADMINISTRADOR)
   @Get()
   listar() {

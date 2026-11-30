@@ -34,13 +34,13 @@ export class TiposSensoresController {
     return await this.crearTiposSensoresUseCase.execute(dto);
   }
 
-  @Permiso("sensores.ver")
+  @Permiso("sensores.tipos")
   @Get()
   async listar() {
     return await this.listarTiposSensoresUseCase.execute();
   }
 
-  @Permiso("sensores.ver")
+  @Permiso("sensores.tipos")
   @Get(":id")
   async obtener(@Param("id", ParseIntPipe) id: number) {
     return await this.obtenerTiposSensoresPorIdUseCase.execute(id);

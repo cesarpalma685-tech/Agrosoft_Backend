@@ -12,7 +12,7 @@ export const MODULOS_PERMISOS = {
   produccion: ["ver", "crear", "editar", "eliminar"],
   ventas: ["ver", "crear", "editar", "eliminar"],
   finanzas: ["ver", "crear", "definir_metas"],
-  sensores: ["ver", "gestionar"],
+  sensores: ["ver", "tipos", "gestionar"],
   wiki: ["ver", "crear", "editar", "eliminar"],
   fitosanitario: ["ver", "crear", "editar", "eliminar", "aprobar"],
   reportes: ["ver"],
@@ -41,6 +41,7 @@ export const PERMISOS_POR_DEFECTO: Record<RolNombre, string[]> = {
   [RolNombre.ENCARGADO_TECNICO]: [
     ...VER_TECNICO.map((m) => `${m}.ver`),
     ...ESCRIBE_TECNICO.flatMap((m) => [`${m}.crear`, `${m}.editar`]),
+    "sensores.tipos",
   ].filter((clave) => CATALOGO_PERMISOS.some((p) => p.clave === clave)), // actividades no tiene "eliminar", etc.
   [RolNombre.APRENDIZ]: VER_APRENDIZ.map((m) => `${m}.ver`),
 };

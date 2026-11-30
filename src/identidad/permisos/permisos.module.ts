@@ -6,6 +6,7 @@ import { PermisoTypeOrmRepository } from "./infraestructure/repositories/permiso
 
 import { PermisoRepository } from "./aplication/ports/permisos.repository";
 import { PermisosSeeder } from "./infraestructure/seeders/permisos.seeder";
+import { AdministrarPermisosUseCase } from "./aplication/use-cases/administrar-permisos.usecase";
 import { RolModule } from "../roles/roles.module";
 import { RolOrmEntity } from "../roles/infraestructure/persistence/rol.orm-entity";
 import { RolPermisoOrmEntity } from "../rol-permisos/infraestructure/persistence/rol_permisos.orm-entity";
@@ -26,6 +27,7 @@ import { EliminarPermisoUseCase } from "./aplication/use-cases/eliminar-permiso.
     ActualizarPermisoUseCase,
     EliminarPermisoUseCase,
     PermisosSeeder,
+    AdministrarPermisosUseCase,
     {
       provide: PermisoRepository,
       useClass: PermisoTypeOrmRepository,
