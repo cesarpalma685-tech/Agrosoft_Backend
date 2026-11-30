@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { NotificacionModule } from "../identidad/notificaciones/notificaciones.module";
 
 import { BalanceHidricoOrmEntity } from "./balance_hidrico/infrastructure/persistence/balance-hidrico.orm-entity";
 import { BalanceHidricoController } from "./balance_hidrico/infrastructure/controllers/balance-hidrico.controller";
@@ -11,7 +12,10 @@ import { ListarBalanceHidricoUseCase } from "./balance_hidrico/application/use-c
 import { ActualizarEstadoBalanceUseCase } from "./balance_hidrico/application/use-cases/actualizar-estado-balance.use-case";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([BalanceHidricoOrmEntity])],
+  imports: [
+    NotificacionModule,
+    TypeOrmModule.forFeature([BalanceHidricoOrmEntity]),
+  ],
 
   controllers: [BalanceHidricoController],
 

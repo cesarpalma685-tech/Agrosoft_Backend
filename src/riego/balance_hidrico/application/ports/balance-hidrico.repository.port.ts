@@ -1,7 +1,13 @@
 import { BalanceHidrico } from "../../domain/entities/balance-hidrico.entity";
 
+export interface CultivoDelBalance {
+  id: number;
+  nombre: string;
+  encargadoId: number | null;
+}
+
 export abstract class BalanceHidricoRepositoryPort {
-  abstract existeCultivo(cultivoId: number): Promise<boolean>;
+  abstract buscarCultivo(cultivoId: number): Promise<CultivoDelBalance | null>;
 
   abstract buscarPorCultivoYFecha(
     cultivoId: number,

@@ -46,6 +46,13 @@ export const CATEGORIAS_NOTIFICACION: CategoriaNotificacion[] = [
     descripcion: "Cultivos próximos a su fecha de finalización",
     tipos: ["cosecha_proxima"],
   },
+
+  {
+    clave: "riego",
+    titulo: "Riego",
+    descripcion: "Riegos recomendados pendientes de aprobación",
+    tipos: ["riego_pendiente"],
+  },
 ];
 
 export const CLAVES_CATEGORIAS = CATEGORIAS_NOTIFICACION.map((c) => c.clave);

@@ -2,7 +2,10 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { MoreThanOrEqual, Repository } from "typeorm";
 
-import { BalanceHidricoRepositoryPort } from "../../application/ports/balance-hidrico.repository.port";
+import {
+  BalanceHidricoRepositoryPort,
+  CultivoDelBalance,
+} from "../../application/ports/balance-hidrico.repository.port";
 import { BalanceHidrico } from "../../domain/entities/balance-hidrico.entity";
 import { BalanceHidricoOrmEntity } from "../persistence/balance-hidrico.orm-entity";
 import { CultivoOrmEntity } from "../../../../produccion/cultivo/infrastructure/persistence/cultivo.orm-entity";
@@ -14,10 +17,16 @@ export class BalanceHidricoTypeormRepository implements BalanceHidricoRepository
     private readonly repository: Repository<BalanceHidricoOrmEntity>,
   ) {}
 
-  async existeCultivo(cultivoId: number): Promise<boolean> {
-    return await this.repository.manager.exists(CultivoOrmEntity, {
+  async buscarCultivo(cultivoId: number): Promise<CultivoDelBalance | null> {
+    const cultivo = await this.repository.manager.findOne(CultivoOrmEntity, {
       where: { id: cultivoId },
     });
+    if (!cultivo) return null;
+    return {
+      id: cultivo.id,
+      nombre: cultivo.nombreCultivo,
+      encargadoId: cultivo.encargadoId,
+    };
   }
 
   async buscarPorCultivoYFecha(
