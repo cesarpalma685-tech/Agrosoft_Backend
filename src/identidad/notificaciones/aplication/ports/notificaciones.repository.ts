@@ -5,4 +5,7 @@ export abstract class NotificacionRepository {
   abstract actualizar(notificacion: Notificacion): Promise<Notificacion>;
   abstract eliminar(id: number): Promise<void>;
   abstract buscarPorId(id: number): Promise<Notificacion | null>;
+  abstract listarPorUsuario(usuarioId: number, limite: number): Promise<Notificacion[]>;
+  abstract contarNoLeidas(usuarioId: number): Promise<number>;
+  abstract marcarTodasComoLeidas(usuarioId: number): Promise<void>;
 }

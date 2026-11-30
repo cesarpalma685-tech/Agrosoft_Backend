@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import { Controller, Get, Param, ParseIntPipe } from "@nestjs/common";
 import { ListarActividadServiciosUseCase } from "../../application/use-cases/listar-servicios-por-actividad.use-case";
 import { ActividadServicio } from "../../domain/entities/actividad-servicio.entity";
@@ -8,6 +9,7 @@ import { ActividadServicio } from "../../domain/entities/actividad-servicio.enti
 export class ActividadServicioController {
   constructor(private readonly listarUseCase: ListarActividadServiciosUseCase) {}
 
+  @Permiso("actividades.ver")
   @Get()
   async obtenerTodos(@Param("actividadId", ParseIntPipe) actividadId: number): Promise<ActividadServicio[]> {
     return await this.listarUseCase.execute(actividadId);

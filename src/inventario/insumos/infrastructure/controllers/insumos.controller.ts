@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -30,6 +31,7 @@ export class InsumoController {
   // 1. Crear
   // PROTEGIDO: el token dice quién registró el insumo
   @UseGuards(JwtAuthGuard)
+  @Permiso("inventario.crear")
   @Post()
   async crear(
     @Body() dto: CrearInsumoDto,
@@ -39,18 +41,21 @@ export class InsumoController {
   }
 
   // 2. Obtener Todos
+  @Permiso("inventario.ver")
   @Get()
   async obtenerTodos() {
     return await this.obtenerInsumosUseCase.execute();
   }
 
   // 3. Obtener Solo Uno por ID
+  @Permiso("inventario.ver")
   @Get(":id")
   async obtenerPorId(@Param("id", ParseIntPipe) id: number) {
     return await this.obtenerInsumoPorIdUseCase.execute(id);
   }
 
   // 4. Actualizar por ID
+  @Permiso("inventario.editar")
   @Put(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,
@@ -60,6 +65,7 @@ export class InsumoController {
   }
 
   // 5. Eliminar por ID
+  @Permiso("inventario.eliminar")
   @Delete(":id")
   async eliminar(@Param("id", ParseIntPipe) id: number) {
     return await this.eliminarInsumoUseCase.execute(id);

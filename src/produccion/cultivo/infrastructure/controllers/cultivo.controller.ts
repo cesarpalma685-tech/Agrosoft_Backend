@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -30,16 +31,19 @@ export class CultivoController {
     private readonly eliminacion: EliminacionTerritorioService,
   ) {}
 
+  @Permiso("territorio.crear")
   @Post()
   async crear(@Body() dto: CrearCultivoDto) {
     return await this.crearCultivoUseCase.execute(dto);
   }
 
+  @Permiso("territorio.ver")
   @Get()
   async listar() {
     return await this.listarCultivoUseCase.execute();
   }
 
+  @Permiso("territorio.ver")
   @Get(":id")
   async obtener(@Param("id", ParseIntPipe) id: number) {
     return await this.obtenerCultivoUseCase.execute(id);
@@ -47,6 +51,7 @@ export class CultivoController {
 
   // PROTEGIDO: el token identifica quién hizo el cambio para el historial
   @UseGuards(JwtAuthGuard)
+  @Permiso("territorio.editar")
   @Patch(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,

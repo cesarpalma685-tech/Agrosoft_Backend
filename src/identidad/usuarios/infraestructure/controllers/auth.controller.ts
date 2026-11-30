@@ -1,4 +1,5 @@
 import { Controller, Post, Body, HttpCode } from "@nestjs/common";
+import { Public } from "../security/public.decorator";
 import { SolicitarRecuperacionUseCase } from "../../aplication/use-cases/solicitar-recuperacion.usecase";
 import { RestablecerPasswordUseCase } from "../../aplication/use-cases/restablecer-password.usecase";
 import { RestablecerPasswordDto, SolicitarRecuperacionDto } from "../../aplication/dto/recuperar-password.dto";
@@ -8,6 +9,7 @@ import { CreateUsuarioDto } from '../../aplication/dto/create-usuario.dto';
 import { VerificacionCorreoService } from "../../aplication/verificacion-correo.service";
 import { ReenviarCodigoDto, VerificarCorreoDto } from "../../aplication/dto/verificar-correo.dto";
 
+@Public()
 @Controller("auth")
 export class AuthController {
   constructor(

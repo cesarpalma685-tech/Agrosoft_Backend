@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -33,21 +34,25 @@ export class LoteController {
     private readonly eliminacion: EliminacionTerritorioService,
   ) {}
 
+  @Permiso("territorio.crear")
   @Post()
   crear(@Body() dto: CrearLoteDto) {
     return this.crearLoteUseCase.execute(dto);
   }
 
+  @Permiso("territorio.ver")
   @Get()
   listar() {
     return this.listarLotesUseCase.execute();
   }
 
+  @Permiso("territorio.ver")
   @Get(":id")
   obtenerPorId(@Param("id") id: string) {
     return this.obtenerLotePorIdUseCase.execute(Number(id));
   }
 
+  @Permiso("territorio.editar")
   @Patch(":id")
   actualizar(@Param("id") id: string, @Body() dto: ActualizarLoteDto) {
     return this.actualizarLoteUseCase.execute(Number(id), dto);

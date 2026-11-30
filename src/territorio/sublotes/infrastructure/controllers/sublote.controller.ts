@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -33,21 +34,25 @@ export class SubloteController {
     private readonly eliminacion: EliminacionTerritorioService,
   ) {}
 
+  @Permiso("territorio.crear")
   @Post()
   async crear(@Body() dto: CrearSubloteDto) {
     return await this.crearSubloteUseCase.execute(dto);
   }
 
+  @Permiso("territorio.ver")
   @Get()
   async listar() {
     return await this.listarSublotesUseCase.execute();
   }
 
+  @Permiso("territorio.ver")
   @Get(":id")
   async obtener(@Param("id", ParseIntPipe) id: number) {
     return await this.obtenerSubloteUseCase.execute(id);
   }
 
+  @Permiso("territorio.editar")
   @Patch(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,

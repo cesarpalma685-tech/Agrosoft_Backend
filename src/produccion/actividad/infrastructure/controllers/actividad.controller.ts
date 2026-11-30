@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -31,16 +32,19 @@ export class ActividadController {
 
   // PROTEGIDO: el token dice quién registró la actividad
   @UseGuards(JwtAuthGuard)
+  @Permiso("actividades.crear")
   @Post()
   async crear(@Body() dto: CrearActividadDto, @Req() req: ReqUsuario) {
     return await this.crearActividadUseCase.execute(dto, Number(req.user.userId));
   }
 
+  @Permiso("actividades.ver")
   @Get()
   async listar() {
     return await this.listarActividadUseCase.execute();
   }
 
+  @Permiso("actividades.ver")
   @Get(":id")
   async obtener(@Param("id", ParseIntPipe) id: number) {
     return await this.listarActividadUseCase.obtener(id);
@@ -48,6 +52,7 @@ export class ActividadController {
 
   // PROTEGIDO: agrega un servicio o maquinaria contratada y suma su costo al cultivo
   @UseGuards(JwtAuthGuard)
+  @Permiso("actividades.editar")
   @Post(":id/servicios")
   async registrarServicio(@Param("id", ParseIntPipe) id: number, @Body() dto: RegistrarServicioDto) {
     return await this.registrarServicioUseCase.execute(id, dto);
@@ -55,6 +60,7 @@ export class ActividadController {
 
   // PROTEGIDO: cierra la actividad (descuenta lo usado, libera la reserva y genera costos)
   @UseGuards(JwtAuthGuard)
+  @Permiso("actividades.editar")
   @Post(":id/completar")
   async completar(
     @Param("id", ParseIntPipe) id: number,
@@ -66,6 +72,7 @@ export class ActividadController {
 
   // PROTEGIDO: el cambio queda en el historial con el usuario del token
   @UseGuards(JwtAuthGuard)
+  @Permiso("actividades.editar")
   @Patch(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,

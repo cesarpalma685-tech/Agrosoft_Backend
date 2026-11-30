@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { NotificacionModule } from "../../identidad/notificaciones/notificaciones.module";
 import { SensorOrmEntity } from "../sensores/infrastructure/persistence/sensores.orm-entity";
 import { SensorLecturasOrmEntity } from "../sensor_lecturas/infrastructure/persistence/sensor_lecturas.orm-entity";
 import { SensorAlertasPersistence } from "../sensor_alertas/infrastructure/persistence/sensor_alertas.orm-entity";
@@ -10,6 +11,7 @@ import { AlertasController, ConfigIotController, LecturasController, SensoresCon
 
 @Module({
   imports: [
+    NotificacionModule,
     TypeOrmModule.forFeature([
       SensorOrmEntity,
       SensorLecturasOrmEntity,

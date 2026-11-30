@@ -14,6 +14,7 @@ import { ActividadRepositoryPort } from "./application/ports/actividad.repositor
 import { ActividadTypeOrmRepository } from "./infrastructure/repositories/actividad.typeorm.repository";
 import { ActividadOrmEntity } from "./infrastructure/persistence/actividad.orm-entity";
 import { CultivoModule } from "../cultivo/cultivo.module";
+import { NotificacionModule } from "../../identidad/notificaciones/notificaciones.module";
 import { InsumoModule } from "../../inventario/insumos/insumos.module";
 import { ActividadesResponsablesModule } from "../../actividades_detalles/actividades_responsable/actividades_responsable.module";
 import { ActividadesHistorialModule } from "../../actividades_detalles/actividades_historial/actividades_historial.module";
@@ -33,6 +34,7 @@ import { ActividadesHerramientasModule } from "../../actividades_detalles/activi
     ActividadesInsumoUsoModule,
     UsosHerramientasModule,
     ActividadesServiciosModule,
+    NotificacionModule,
   ],
   controllers: [ActividadController],
   providers: [

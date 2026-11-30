@@ -4,6 +4,7 @@ import { InsumoRepositoryPort } from "../../../insumos/application/ports/insumo.
 import { CrearMovimientoIsumoDto } from "../dto/crear-movimiento-insumo.dto";
 import { MovimientoInsumo } from "../../domain/entities/movimiento-insumo.entity";
 import { TipoMovimientoInsumoEnum } from "../../domain/enum/tipo-movimiento-insumo.enum";
+import { NotificadorService } from "../../../../identidad/notificaciones/aplication/notificador.service";
 
 const redondear = (valor: number) => Math.round((valor + Number.EPSILON) * 100) / 100;
 
@@ -12,6 +13,7 @@ export class RegistrarMovimientoInsumoUseCase {
   constructor(
     private readonly movimientoRepository: MovimientoInsumoRepositoryPort,
     private readonly insumoRepository: InsumoRepositoryPort,
+    private readonly notificador: NotificadorService,
   ) {}
 
   async execute(dto: CrearMovimientoIsumoDto, usuarioId: number): Promise<MovimientoInsumo> {
@@ -71,6 +73,15 @@ export class RegistrarMovimientoInsumoUseCase {
       stockUso,
       valorInventario,
       ...(almacenId ? { almacenId } : {}),
+    });
+
+    await this.notificador.stockBajo({
+      id: insumo.id,
+      nombre: insumo.nombre,
+      unidad: insumo.unidadUso,
+      minimo: Number(insumo.stockMinimo),
+      antes: Number(insumo.stockUso),
+      despues: stockUso,
     });
 
     return guardado;

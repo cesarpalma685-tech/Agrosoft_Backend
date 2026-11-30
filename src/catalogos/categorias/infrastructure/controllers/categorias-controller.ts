@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   ConflictException,
@@ -29,16 +30,19 @@ export class CategoriasController {
     private readonly eliminarCategoriasUseCase: EliminarCategoriaUseCase,
   ) {}
 
+  @Permiso("inventario.crear")
   @Post()
   async crear(@Body() datos: CrearCategoriasDto): Promise<CategoriasDto> {
     return await this.crearCategoriasUseCase.ejecutar({ ...datos, descripcion: datos.descripcion ?? "" } as CategoriasDto);
   }
 
+  @Permiso("inventario.ver")
   @Get()
   async listar(): Promise<CategoriasDto[]> {
     return await this.listarCategoriasUseCase.ejecutar();
   }
 
+  @Permiso("inventario.ver")
   @Get(":id")
   async obtener(
     @Param("id", ParseIntPipe) id: number,
@@ -46,6 +50,7 @@ export class CategoriasController {
     return await this.obtenerCategoriasUseCase.ejecutar(id);
   }
 
+  @Permiso("inventario.editar")
   @Patch(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,
@@ -54,6 +59,7 @@ export class CategoriasController {
     return await this.actualizarCategoriasUseCase.ejecutar(id, datos);
   }
 
+  @Permiso("inventario.eliminar")
   @Delete(":id")
   async eliminar(@Param("id", ParseIntPipe) id: number): Promise<boolean> {
     try {

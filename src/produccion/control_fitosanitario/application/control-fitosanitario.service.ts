@@ -5,6 +5,8 @@ import { ContingenciaOrmEntity } from "../infrastructure/persistence/contingenci
 import { TratamientoOrmEntity } from "../infrastructure/persistence/tratamiento.orm-entity";
 import { CultivoOrmEntity } from "../../cultivo/infrastructure/persistence/cultivo.orm-entity";
 import { UsuarioOrmEntity } from "../../../identidad/usuarios/infraestructure/persistence/usuario.orm-entity";
+import { NotificadorService } from "../../../identidad/notificaciones/aplication/notificador.service";
+import { RolNombre } from "../../../identidad/roles/domain/enums/rol-nombre.enum";
 import {
   ActualizarContingenciaDto,
   ActualizarTratamientoDto,
@@ -25,6 +27,7 @@ export class ControlFitosanitarioService {
     @InjectRepository(TratamientoOrmEntity) private readonly tratamientos: Repository<TratamientoOrmEntity>,
     @InjectRepository(CultivoOrmEntity) private readonly cultivos: Repository<CultivoOrmEntity>,
     @InjectRepository(UsuarioOrmEntity) private readonly usuarios: Repository<UsuarioOrmEntity>,
+    private readonly notificador: NotificadorService,
   ) {}
 
   /* ───────── Contingencias ───────── */
@@ -96,6 +99,18 @@ export class ControlFitosanitarioService {
         evidencias: dto.evidencias ?? [],
         registradoPorUsuarioId: usuarioId,
       }),
+    );
+    // Avisa a los administradores y al encargado del cultivo afectado (no a quien la registró)
+    const encargado = dto.cultivoId !== undefined ? (await this.cultivos.findOne({ where: { id: dto.cultivoId } }))?.encargadoId : null;
+    await this.notificador.aRoles(
+      [RolNombre.ADMINISTRADOR],
+      {
+        titulo: `Nueva contingencia fitosanitaria (${dto.gravedad})`,
+        mensaje: `Se registró «${guardada.nombre}»: ${guardada.descripcion.slice(0, 140)}`,
+        tipo: "contingencia_fitosanitaria",
+        metadata: { contingenciaId: guardada.id, gravedad: dto.gravedad },
+      },
+      { extra: [encargado], excluir: usuarioId },
     );
     return this.obtenerContingencia(guardada.id);
   }
@@ -202,6 +217,18 @@ export class ControlFitosanitarioService {
         registradoPorUsuarioId: usuarioId,
       }),
     );
+    if (!loCreaAdmin) {
+      await this.notificador.aRoles(
+        [RolNombre.ADMINISTRADOR],
+        {
+          titulo: "Tratamiento pendiente de aprobación",
+          mensaje: `${nombreDe(creador) ?? "Un encargado"} registró «${guardado.nombre}» (${guardado.producto}) y espera tu aprobación.`,
+          tipo: "tratamiento_pendiente",
+          metadata: { tratamientoId: guardado.id },
+        },
+        { excluir: usuarioId },
+      );
+    }
     return this.obtenerTratamiento(guardado.id);
   }
 
@@ -244,6 +271,18 @@ export class ControlFitosanitarioService {
       fechaAprobacion: new Date(),
       observaciones: dto.observaciones?.trim() || actual.observaciones,
     });
+    // Le avisa a quien registró el tratamiento qué decidió el administrador
+    const aprobado = dto.decision === "aprobado";
+    await this.notificador.aUsuarios(
+      [actual.registradoPorUsuarioId],
+      {
+        titulo: aprobado ? "Tratamiento aprobado" : "Tratamiento rechazado",
+        mensaje: `«${actual.nombre}» fue ${aprobado ? "aprobado" : "rechazado"}.${dto.observaciones?.trim() ? ` Observaciones: ${dto.observaciones.trim()}` : ""}`,
+        tipo: aprobado ? "tratamiento_aprobado" : "tratamiento_rechazado",
+        metadata: { tratamientoId: id, decision: dto.decision },
+      },
+      usuarioId,
+    );
     return this.obtenerTratamiento(id);
   }
 }

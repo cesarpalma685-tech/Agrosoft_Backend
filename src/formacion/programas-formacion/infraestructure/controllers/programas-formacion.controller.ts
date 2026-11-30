@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -10,7 +11,8 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { DataSource } from "typeorm";
-import { JwtAuthGuard } from "../../../../identidad/usuarios/infraestructure/security/jwt-auth.guard";
+import { Public } from "../../../../identidad/usuarios/infraestructure/security/public.decorator";
+import { JwtAuthGuard } from"../../../../identidad/usuarios/infraestructure/security/jwt-auth.guard";
 import { AdminGuard } from "../../../../identidad/usuarios/infraestructure/security/admin.guard";
 import { UsuarioOrmEntity } from "../../../../identidad/usuarios/infraestructure/persistence/usuario.orm-entity";
 import { ProgramaFormacionRepository } from "../../aplication/ports/programa-formacion.repository";
@@ -53,6 +55,7 @@ export class ProgramasFormacionController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Permiso("usuarios.ver")
   @Get()
   async listar() {
     const programas = await this.repository.listar();
@@ -61,6 +64,7 @@ export class ProgramasFormacionController {
   }
 
   // Opciones para el <select> de programa de formación
+  @Public()
   @Get("opciones")
   opciones() {
     return Object.values(ProgramaFormacionNombre).map((value) => ({

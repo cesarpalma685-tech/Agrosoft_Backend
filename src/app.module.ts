@@ -1,6 +1,11 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_GUARD } from "@nestjs/core";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { AvisosProgramadosModule } from "./avisos_programados/avisos-programados.module";
+import { JwtAuthGuard } from "./identidad/usuarios/infraestructure/security/jwt-auth.guard";
+import { RolesGuard } from "./identidad/usuarios/infraestructure/security/roles.guard";
+import { PermisosGuard } from "./identidad/usuarios/infraestructure/security/permisos.guard";
 import { IdentidadModule } from "./identidad/identidad.module";
 import { ProduccionModule } from "./produccion/produccion.module";
 import { WikiAgronomiaModule } from "./wiki_agronomia/wiki_agronomia.module";
@@ -35,8 +40,14 @@ import { ProduccionActividadesModule } from "./actividades_detalles/produccion_a
     ComercialModule,
     InventarioModule,
     ProduccionActividadesModule,
+    AvisosProgramadosModule,
   ],
   controllers: [],
-  providers: [],
+  // Orden importante: primero se autentica (JWT) y luego se valida el rol (@Roles).
+  providers: [
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: PermisosGuard },
+  ],
 })
 export class AppModule {}

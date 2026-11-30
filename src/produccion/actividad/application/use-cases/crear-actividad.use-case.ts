@@ -12,6 +12,7 @@ import { ActividadInsumoReserva } from "../../../../actividades_detalles/activid
 import { ActividadHerramientaRepositoryPort } from "../../../../actividades_detalles/actividades_herramientas/application/ports/actividad-herramienta.repository.port";
 import { ActividadHerramienta } from "../../../../actividades_detalles/actividades_herramientas/domain/entities/actividad-herramienta.entity";
 import { ListarActividadUseCase } from "./listar-actividad.use-case";
+import { NotificadorService } from "../../../../identidad/notificaciones/aplication/notificador.service";
 
 const ES_HERRAMIENTA = [TipoInsumoEnum.HERRAMIENTA, TipoInsumoEnum.MAQUINARIA];
 
@@ -25,6 +26,7 @@ export class CrearActividadUseCase {
     private readonly reservaRepository: ActividadInsumoReservaRepositoryPort,
     private readonly herramientaRepository: ActividadHerramientaRepositoryPort,
     private readonly listar: ListarActividadUseCase,
+    private readonly notificador: NotificadorService,
   ) {}
 
   async execute(dto: CrearActividadDto, usuarioId: number) {
@@ -60,6 +62,17 @@ export class CrearActividadUseCase {
       Object.assign(fila, { actividadId: guardada.id, usuarioId: r.usuarioId, horas: r.horas, precioHora: r.precioHora, costo: r.horas * r.precioHora });
       await this.responsableRepository.save(fila);
     }
+
+    await this.notificador.aUsuarios(
+      responsables.map((r) => r.usuarioId),
+      {
+        titulo: "Nueva actividad asignada",
+        mensaje: `Te asignaron la actividad «${guardada.nombre}».`,
+        tipo: "actividad_asignada",
+        metadata: { actividadId: guardada.id },
+      },
+      usuarioId,
+    );
 
     // Reservar insumos: queda apartado y baja del disponible (RF5.4 / RF6.5)
     for (const [insumoId, cantidad] of reservas) {

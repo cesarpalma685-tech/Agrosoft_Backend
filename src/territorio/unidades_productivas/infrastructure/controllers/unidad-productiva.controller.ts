@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "../../../../identidad/usuarios/infraestructure/security/jwt-auth.guard";
 import { AdminGuard } from "../../../../identidad/usuarios/infraestructure/security/admin.guard";
@@ -24,21 +25,25 @@ export class UnidadProductivaController {
     private readonly eliminacion: EliminacionTerritorioService,
   ) {}
 
+  @Permiso("territorio.crear")
   @Post()
   crear(@Body() dto: CrearUnidadProductivaDto) {
     return this.crearUseCase.execute(dto);
   }
 
+  @Permiso("territorio.ver")
   @Get()
   listar() {
     return this.listarUseCase.execute();
   }
 
+  @Permiso("territorio.ver")
   @Get(":id")
   obtener(@Param("id", ParseIntPipe) id: number) {
     return this.obtenerUseCase.execute(id);
   }
 
+  @Permiso("territorio.editar")
   @Patch(":id")
   actualizar(@Param("id", ParseIntPipe) id: number, @Body() dto: ActualizarUnidadProductivaDto) {
     return this.actualizarUseCase.execute(id, dto);

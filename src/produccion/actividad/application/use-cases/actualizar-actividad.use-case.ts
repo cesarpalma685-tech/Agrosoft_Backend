@@ -8,6 +8,7 @@ import { CultivoRepositoryPort } from "../../../cultivo/application/ports/cultiv
 import { ActividadResponsableRepositoryPort } from "../../../../actividades_detalles/actividades_responsable/application/ports/actividad-responsable.repository.port";
 import { ActividadResponsable } from "../../../../actividades_detalles/actividades_responsable/domain/entities/actividad_responsable.entity";
 import { ListarActividadUseCase } from "./listar-actividad.use-case";
+import { NotificadorService } from "../../../../identidad/notificaciones/aplication/notificador.service";
 
 @Injectable()
 export class ActualizarActividadUseCase {
@@ -17,6 +18,7 @@ export class ActualizarActividadUseCase {
     private readonly cultivoRepository: CultivoRepositoryPort,
     private readonly responsableRepository: ActividadResponsableRepositoryPort,
     private readonly listar: ListarActividadUseCase,
+    private readonly notificador: NotificadorService,
   ) {}
 
   async execute(id: number, dto: ActualizarActividadDto, usuarioId: number) {
@@ -51,6 +53,19 @@ export class ActualizarActividadUseCase {
       if (firma(anteriores) !== firma(responsables)) {
         const horas = responsables.reduce((s, r) => s + r.horas, 0);
         const costo = Math.round((responsables.reduce((s, r) => s + r.horas * r.precioHora, 0) + Number.EPSILON) * 100) / 100;
+
+        // Solo se avisa a quienes se suman ahora, no a los que ya estaban asignados
+        const yaAsignados = new Set(anteriores.map((r) => Number(r.usuarioId)));
+        await this.notificador.aUsuarios(
+          responsables.filter((r) => !yaAsignados.has(Number(r.usuarioId))).map((r) => r.usuarioId),
+          {
+            titulo: "Nueva actividad asignada",
+            mensaje: `Te asignaron la actividad «${actual.nombre}».`,
+            tipo: "actividad_asignada",
+            metadata: { actividadId: id },
+          },
+          usuarioId,
+        );
 
         await this.responsableRepository.eliminarPorActividad(id);
         for (const r of responsables) {

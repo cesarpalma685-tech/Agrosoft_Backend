@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -21,6 +22,7 @@ export class ActividadEvidenciaController {
 
   // PROTEGIDO: solo usuarios con sesión adjuntan evidencias
   @UseGuards(JwtAuthGuard)
+  @Permiso("actividades.editar")
   @Post()
   async save(
     @Param("actividadId", ParseIntPipe) actividadId: number,
@@ -30,6 +32,7 @@ export class ActividadEvidenciaController {
     return await this.crearUseCase.execute(dto);
   }
 
+  @Permiso("actividades.ver")
   @Get()
   async obtenerTodos(@Param("actividadId", ParseIntPipe) actividadId: number) {
     return await this.listarUseCase.execute(actividadId);

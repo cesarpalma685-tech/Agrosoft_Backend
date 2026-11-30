@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -26,21 +27,25 @@ export class ProveedoresController {
     private readonly eliminarUseCase: EliminarProveedoresUseCase,
   ) {}
 
+  @Permiso("inventario.crear")
   @Post()
   crear(@Body() proveedor: ProveedoresDto) {
     return this.crearUseCase.ejecutar(proveedor);
   }
 
+  @Permiso("inventario.ver")
   @Get()
   listar() {
     return this.listarUseCase.ejecutar();
   }
 
+  @Permiso("inventario.ver")
   @Get(":id")
   obtener(@Param("id", ParseIntPipe) id: number) {
     return this.obtenerUseCase.ejecutar(id);
   }
 
+  @Permiso("inventario.editar")
   @Patch(":id")
   actualizar(
     @Param("id", ParseIntPipe) id: number,
@@ -49,6 +54,7 @@ export class ProveedoresController {
     return this.actualizarUseCase.ejecutar(id, datos);
   }
 
+  @Permiso("inventario.eliminar")
   @Delete(":id")
   eliminar(@Param("id", ParseIntPipe) id: number) {
     return this.eliminarUseCase.ejecutar(id);

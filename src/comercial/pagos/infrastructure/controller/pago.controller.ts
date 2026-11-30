@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Controller,
   Get,
@@ -25,21 +26,25 @@ export class PagoController {
     private readonly eliminarUseCase: EliminarPagoUseCase,
   ) {}
 
+  @Permiso("ventas.crear")
   @Post()
   async crear(@Body() dto: CrearPagoDto) {
     return await this.crearUseCase.execute(dto);
   }
 
+  @Permiso("ventas.ver")
   @Get()
   async obtenerTodas() {
     return await this.listarUseCase.execute();
   }
 
+  @Permiso("ventas.ver")
   @Get(":id")
   async obtenerPorId(@Param("id", ParseIntPipe) id: number) {
     return await this.obtenerPorIdUseCase.execute(id);
   }
 
+  @Permiso("ventas.editar")
   @Put(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,
@@ -48,6 +53,7 @@ export class PagoController {
     return await this.actualizarUseCase.execute(id, dto);
   }
 
+  @Permiso("ventas.eliminar")
   @Delete(":id")
   async eliminar(@Param("id", ParseIntPipe) id: number) {
     return await this.eliminarUseCase.execute(id);

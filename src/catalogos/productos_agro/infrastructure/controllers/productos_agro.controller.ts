@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -26,21 +27,25 @@ export class ProductosAgroController {
     private readonly eliminarUseCase: EliminarProductosAgroUseCase,
   ) {}
 
+  @Permiso("produccion.crear")
   @Post()
   crear(@Body() producto: ProductosAgroDto) {
     return this.crearUseCase.ejecutar(producto);
   }
 
+  @Permiso("produccion.ver")
   @Get()
   listar() {
     return this.listarUseCase.ejecutar();
   }
 
+  @Permiso("produccion.ver")
   @Get(":id")
   obtener(@Param("id", ParseIntPipe) id: number) {
     return this.obtenerUseCase.ejecutar(id);
   }
 
+  @Permiso("produccion.editar")
   @Patch(":id")
   actualizar(
     @Param("id", ParseIntPipe) id: number,
@@ -49,6 +54,7 @@ export class ProductosAgroController {
     return this.actualizarUseCase.ejecutar(id, datos);
   }
 
+  @Permiso("produccion.eliminar")
   @Delete(":id")
   eliminar(@Param("id", ParseIntPipe) id: number) {
     return this.eliminarUseCase.ejecutar(id);

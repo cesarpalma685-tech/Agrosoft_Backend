@@ -9,6 +9,8 @@ import { TiposSensoresOrmEntity } from "../../tipos_sensores/infrastructure/pers
 import { IotGlobalConfigPersistence } from "../../iot_global_config/infrastructure/persistence/iot_global_config.orm-entity";
 import { ActualizarSensorDto, CrearSensorDto, GuardarConfigDto, RegistrarLecturaDto } from "./dto/monitoreo.dto";
 import { cifrar } from "./utils/cifrado";
+import { NotificadorService } from "../../../identidad/notificaciones/aplication/notificador.service";
+import { RolNombre } from "../../../identidad/roles/domain/enums/rol-nombre.enum";
 
 const RELACIONES = {
   tipoSensor: true,
@@ -37,6 +39,7 @@ export class MonitoreoIotService {
     @InjectRepository(SensorAlertasPersistence) private readonly alertas: Repository<SensorAlertasPersistence>,
     @InjectRepository(TiposSensoresOrmEntity) private readonly tipos: Repository<TiposSensoresOrmEntity>,
     @InjectRepository(IotGlobalConfigPersistence) private readonly configs: Repository<IotGlobalConfigPersistence>,
+    private readonly notificador: NotificadorService,
   ) {}
 
   /* ───────── Sensores ───────── */
@@ -164,7 +167,7 @@ export class MonitoreoIotService {
    * solo cuando el sensor cambia de estado, para no repetirla con cada lectura.
    */
   async registrarLectura(dto: RegistrarLecturaDto) {
-    const sensor = await this.sensores.findOne({ where: { id: dto.sensor_id }, relations: { tipoSensor: true } });
+    const sensor = await this.sensores.findOne({ where: { id: dto.sensor_id }, relations: { tipoSensor: true, cultivo: { encargado: true } } });
     if (!sensor) throw new NotFoundException(`El sensor con ID ${dto.sensor_id} no existe`);
     if (!sensor.activo) throw new BadRequestException("El sensor está inactivo: no recibe lecturas");
 
@@ -209,6 +212,20 @@ export class MonitoreoIotService {
         }),
       );
       alertaGenerada = true;
+
+      // Avisa al encargado del cultivo y a los administradores (el notificador nunca lanza: la lectura ya está guardada).
+      const unidad = sensor.tipoSensor?.unidad ?? "";
+      const umbral = condicion === "Exceso" ? max : min;
+      await this.notificador.aRoles(
+        [RolNombre.ADMINISTRADOR],
+        {
+          titulo: `Alerta de sensor: ${condicion === "Exceso" ? "valor por encima del máximo" : "valor por debajo del mínimo"}`,
+          mensaje: `${sensor.nombre_sensor} registró ${redondear(valor)} ${unidad}`.trim() + (umbral !== null ? ` (umbral ${umbral} ${unidad}).` : "."),
+          tipo: "alerta_sensor",
+          metadata: { sensorId: sensor.id, condicion, valor },
+        },
+        { extra: [sensor.cultivo?.encargado?.id] },
+      );
     }
     return { id: lectura.id, valor, condicion, alertaGenerada };
   }

@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -18,6 +19,7 @@ export class UsoHerramientaController {
     private readonly listarUseCase: ListarUsosHerramientaUseCase,
   ) {}
 
+  @Permiso("actividades.editar")
   @Post()
   async save(
     @Param("actividadId", ParseIntPipe) actividadId: number,
@@ -27,6 +29,7 @@ export class UsoHerramientaController {
     return await this.crearUseCase.execute(dto);
   }
 
+  @Permiso("actividades.ver")
   @Get()
   async obtenerTodos(): Promise<UsoHerramienta[]> {
     return await this.listarUseCase.execute();

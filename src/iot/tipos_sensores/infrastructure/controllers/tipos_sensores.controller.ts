@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -27,21 +28,25 @@ export class TiposSensoresController {
     private readonly obtenerTiposSensoresPorIdUseCase: ObtenerTiposSensoresPorIdUseCase,
   ) {}
 
+  @Permiso("sensores.gestionar")
   @Post()
   async crear(@Body() dto: CrearTipoSensoresDto) {
     return await this.crearTiposSensoresUseCase.execute(dto);
   }
 
+  @Permiso("sensores.ver")
   @Get()
   async listar() {
     return await this.listarTiposSensoresUseCase.execute();
   }
 
+  @Permiso("sensores.ver")
   @Get(":id")
   async obtener(@Param("id", ParseIntPipe) id: number) {
     return await this.obtenerTiposSensoresPorIdUseCase.execute(id);
   }
 
+  @Permiso("sensores.gestionar")
   @Patch(":id")
   async actualizar(
     @Param("id", ParseIntPipe) id: number,
@@ -50,6 +55,7 @@ export class TiposSensoresController {
     return await this.actualizarTiposSensoresUseCase.execute(id, datos);
   }
 
+  @Permiso("sensores.gestionar")
   @Delete(":id")
   async eliminar(@Param("id", ParseIntPipe) id: number) {
     return await this.eliminarTiposSensoresUseCase.execute(id);

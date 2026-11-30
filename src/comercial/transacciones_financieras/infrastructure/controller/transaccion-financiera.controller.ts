@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
 import { ListarTransaccionesUseCase, RegistrarTransaccionManualUseCase } from "../../application/use-cases/transacciones.use-cases";
 import { GenerarTransaccionesUseCase } from "../../application/use-cases/generar-transacciones.use-case";
@@ -14,6 +15,7 @@ export class TransaccionFinancieraController {
     private readonly generar: GenerarTransaccionesUseCase,
   ) {}
 
+  @Permiso("finanzas.ver")
   @Get()
   obtenerTodas() {
     return this.listar.execute();
@@ -21,6 +23,7 @@ export class TransaccionFinancieraController {
 
   // PROTEGIDO: el token dice quién registró la transacción
   @UseGuards(JwtAuthGuard)
+  @Permiso("finanzas.crear")
   @Post()
   crear(@Body() dto: CrearTransaccionFinancieraDto, @Req() req: ReqUsuario) {
     return this.registrarManual.execute(dto, Number(req.user.userId));
@@ -28,6 +31,7 @@ export class TransaccionFinancieraController {
 
   // PROTEGIDO: genera las transacciones de ventas, compras y actividades sin duplicar las que ya existen
   @UseGuards(JwtAuthGuard)
+  @Permiso("finanzas.crear")
   @Post("generar")
   generarAutomaticas(@Req() req: ReqUsuario) {
     return this.generar.execute(Number(req.user.userId));

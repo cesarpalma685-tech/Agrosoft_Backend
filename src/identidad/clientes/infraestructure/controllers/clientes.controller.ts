@@ -1,3 +1,4 @@
+import { Permiso } from "../../../usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   ConflictException,
@@ -25,21 +26,25 @@ export class ClientesController {
     private readonly listar: ListarClientesUseCase,
   ) {}
 
+  @Permiso("ventas.ver")
   @Get()
   list() {
     return this.listar.ejecutar();
   }
 
+  @Permiso("ventas.crear")
   @Post()
   create(@Body() dto: CreateClienteDto) {
     return this.crear.ejecutar(dto);
   }
 
+  @Permiso("ventas.editar")
   @Patch(":id")
   update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdateClienteDto) {
     return this.actualizar.ejecutar(id, dto);
   }
 
+  @Permiso("ventas.eliminar")
   @Delete(":id")
   async remove(@Param("id", ParseIntPipe) id: number) {
     try {

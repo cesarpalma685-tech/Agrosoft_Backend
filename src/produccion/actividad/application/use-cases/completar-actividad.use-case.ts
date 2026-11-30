@@ -15,6 +15,7 @@ import { UsoHerramienta } from "../../../../actividades_detalles/usos_herramient
 import { ActividadHistorialRepositoryPort } from "../../../../actividades_detalles/actividades_historial/application/ports/actividad-historial.repository.port";
 import { ActividadHistorial } from "../../../../actividades_detalles/actividades_historial/domain/entities/actividad-historial.entity";
 import { ListarActividadUseCase } from "./listar-actividad.use-case";
+import { NotificadorService } from "../../../../identidad/notificaciones/aplication/notificador.service";
 
 const redondear = (valor: number) => Math.round((valor + Number.EPSILON) * 100) / 100;
 
@@ -35,6 +36,7 @@ export class CompletarActividadUseCase {
     private readonly usoHerramientaRepository: UsoHerramientaRepositoryPort,
     private readonly historialRepository: ActividadHistorialRepositoryPort,
     private readonly listar: ListarActividadUseCase,
+    private readonly notificador: NotificadorService,
   ) {}
 
   async execute(id: number, dto: CompletarActividadDto, usuarioId: number) {
@@ -108,6 +110,14 @@ export class CompletarActividadUseCase {
         stockUso,
         stockPresentacion: redondear(stockUso / factor),
         valorInventario,
+      });
+      await this.notificador.stockBajo({
+        id: insumo.id,
+        nombre: insumo.nombre,
+        unidad: insumo.unidadUso,
+        minimo: Number(insumo.stockMinimo),
+        antes: Number(insumo.stockUso),
+        despues: stockUso,
       });
     }
 

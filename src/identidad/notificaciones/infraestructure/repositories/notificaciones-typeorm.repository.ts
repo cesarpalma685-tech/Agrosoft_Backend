@@ -39,6 +39,23 @@ export class NotificacionTypeOrmRepository extends NotificacionRepository {
     return notificacion ? this.aDominio(notificacion) : null;
   }
 
+  async listarPorUsuario(usuarioId: number, limite: number): Promise<Notificacion[]> {
+    const filas = await this.repo.find({
+      where: { usuarioId },
+      order: { created_at: "DESC", id: "DESC" },
+      take: limite,
+    });
+    return filas.map((f) => this.aDominio(f));
+  }
+
+  contarNoLeidas(usuarioId: number): Promise<number> {
+    return this.repo.count({ where: { usuarioId, leida: false } });
+  }
+
+  async marcarTodasComoLeidas(usuarioId: number): Promise<void> {
+    await this.repo.update({ usuarioId, leida: false }, { leida: true });
+  }
+
   private aDominio(orm: NotificacionOrmEntity): Notificacion {
     return new Notificacion(
       orm.id,

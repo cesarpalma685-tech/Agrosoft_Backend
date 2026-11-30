@@ -10,9 +10,10 @@ import { ObtenerMovimientoInsumoPorIdUseCase } from "./application/use-cases/obt
 import { ActualizarMovimientoInsumoUseCase } from "./application/use-cases/actualizar-movimiento-insumo.use-case";
 import { EliminarMovimientoInsumoUseCase } from "./application/use-cases/eliminar-movimiento-insumo.use-case";
 import { InsumoModule } from "../insumos/insumos.module";
+import { NotificacionModule } from "../../identidad/notificaciones/notificaciones.module";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MovimientoInsumoOrmEntity]), InsumoModule],
+  imports: [TypeOrmModule.forFeature([MovimientoInsumoOrmEntity]), InsumoModule, NotificacionModule],
   controllers: [MovimientoInsumoController],
   providers: [
     RegistrarMovimientoInsumoUseCase,

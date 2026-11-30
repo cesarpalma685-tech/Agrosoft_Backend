@@ -8,6 +8,8 @@ import {
   Post,
 } from "@nestjs/common";
 
+import { Roles } from "../../../usuarios/infraestructure/security/roles.decorator";
+import { RolNombre } from "../../../roles/domain/enums/rol-nombre.enum";
 import { CrearUsuarioPermisoUseCase } from "../../aplication/use-cases/crear-usuario_permisos.usecase";
 import { ActualizarUsuarioPermisoUseCase } from "../../aplication/use-cases/actualizar-usuario_permisos.usecase";
 import { EliminarUsuarioPermisoUseCase } from "../../aplication/use-cases/eliminar-usuario_permisos.usecase";
@@ -15,6 +17,7 @@ import { EliminarUsuarioPermisoUseCase } from "../../aplication/use-cases/elimin
 import { CreateUsuarioPermisoDto } from "../../aplication/dto/create-usuario_permisos.dto";
 import { UpdateUsuarioPermisoDto } from "../../aplication/dto/update-usuario_permisos.dto";
 
+@Roles(RolNombre.ADMINISTRADOR)
 @Controller("usuario-permisos")
 export class UsuarioPermisosController {
   constructor(

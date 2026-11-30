@@ -1,3 +1,4 @@
+import { Permiso } from "../../../../identidad/usuarios/infraestructure/security/permiso.decorator";
 import {
   Body,
   Controller,
@@ -23,11 +24,13 @@ export class TiposFormacionController {
     private readonly eliminarTipo: EliminarTipoFormacionUseCase,
   ) {}
 
+  @Permiso("usuarios.crear")
   @Post()
   create(@Body() dto: CreateTipoFormacionDto) {
     return this.crearTipo.ejecutar(dto);
   }
 
+  @Permiso("usuarios.editar")
   @Patch(":id")
   update(
     @Param("id", ParseIntPipe) id: number,
@@ -36,6 +39,7 @@ export class TiposFormacionController {
     return this.actualizarTipo.ejecutar(id, dto);
   }
 
+  @Permiso("usuarios.eliminar")
   @Delete(":id")
   remove(@Param("id", ParseIntPipe) id: number) {
     return this.eliminarTipo.ejecutar(id);
