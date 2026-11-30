@@ -16,6 +16,7 @@ import { InventarioModule } from "./inventario/inventario.module";
 import { FormacionModule } from "./formacion/formacion.module";
 import { CatalogosModule } from "./catalogos/catalogos.module";
 import { ProduccionActividadesModule } from "./actividades_detalles/produccion_actividades.module";
+import { RiegoModule } from "./riego/riego.module";
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { ProduccionActividadesModule } from "./actividades_detalles/produccion_a
     InventarioModule,
     ProduccionActividadesModule,
     AvisosProgramadosModule,
+    RiegoModule,
   ],
   controllers: [],
   // Orden importante: primero se autentica (JWT) y luego se valida el rol (@Roles).
