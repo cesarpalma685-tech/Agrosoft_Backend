@@ -32,11 +32,24 @@ export class NodemailerEmailService implements EmailSenderPort {
     return true;
   }
 
-  async enviarEnlaceRecuperacion(destinatario: string, enlace: string): Promise<void> {
+  async enviarEnlaceRecuperacion(
+    destinatario: string,
+    enlace: string,
+    codigo?: { codigo: string; minutosVigencia: number },
+  ): Promise<void> {
+    const textoCodigo = codigo
+      ? `\n\nSi usas Agrosoft Escritorio, escribe este código (vence en ${codigo.minutosVigencia} minutos): ${codigo.codigo}`
+      : "";
+    const htmlCodigo = codigo
+      ? `
+          <p style="margin-top:20px">Si usas Agrosoft Escritorio, escribe este código:</p>
+          <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#f0fdf4;border-radius:10px;padding:14px 0;text-align:center;color:#15803d">${codigo.codigo}</p>
+          <p style="font-size:13px;color:#64748b">El código vence en ${codigo.minutosVigencia} minutos y es de un solo uso.</p>`
+      : "";
     const enviado = await this.enviar({
       to: destinatario,
       subject: "Recupera tu contraseña · AGROSOFT",
-      text: `Recibimos una solicitud para restablecer tu contraseña.\n\nAbre este enlace (vence en 30 minutos):\n${enlace}\n\nSi no fuiste tú, ignora este mensaje.`,
+      text: `Recibimos una solicitud para restablecer tu contraseña.\n\nAbre este enlace (vence en 30 minutos):\n${enlace}${textoCodigo}\n\nSi no fuiste tú, ignora este mensaje.`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
           <h2 style="color:#15803d">AGROSOFT</h2>
@@ -46,10 +59,12 @@ export class NodemailerEmailService implements EmailSenderPort {
               Restablecer contraseña
             </a>
           </p>
-          <p style="font-size:13px;color:#64748b">El enlace vence en 30 minutos. Si no fuiste tú, ignora este mensaje.</p>
+          <p style="font-size:13px;color:#64748b">El enlace vence en 30 minutos. Si no fuiste tú, ignora este mensaje.</p>${htmlCodigo}
         </div>`,
     });
-    if (!enviado) this.logger.warn(`SMTP no configurado. Enlace de recuperación para ${destinatario}: ${enlace}`);
+    if (!enviado) {
+      this.logger.warn(`SMTP no configurado. Enlace de recuperación para ${destinatario}: ${enlace}${codigo ? ` · código: ${codigo.codigo}` : ""}`);
+    }
   }
 
   async enviarCodigoVerificacion(destinatario: string, codigo: string, minutosVigencia: number): Promise<void> {

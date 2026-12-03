@@ -4,8 +4,13 @@ import { EmailCodeRepository } from "../../../mail-codes/aplication/ports/mail-c
 import { EmailCode } from "../../../mail-codes/domain/entities/mail-codes.entity";
 import { USUARIO_REPOSITORY, UsuarioRepository } from "../ports/usuario.repository";
 import { EMAIL_SENDER_PORT, EmailSenderPort } from "../ports/email-sender.port";
+import { generarCodigoCorreo, hashCodigoCorreo } from "../codigo-correo";
 
 export const TIPO_RECUPERACION = "recuperacion_password";
+/** Código de 6 caracteres del mismo correo, para restablecer desde Agrosoft Escritorio. */
+export const TIPO_RECUPERACION_CODIGO = "recuperacion_codigo";
+export const MINUTOS_CODIGO_RECUPERACION = 10;
+export const MAX_INTENTOS_CODIGO_RECUPERACION = 5;
 export const hashToken = (token: string) =>
   crypto.createHash("sha256").update(token).digest("hex");
 
@@ -37,11 +42,26 @@ export class SolicitarRecuperacionUseCase {
       new EmailCode(null, usuario.id, TIPO_RECUPERACION, hashToken(token), expiraEn),
     );
 
+    // Mismo correo: el enlace (web) y un código corto (escritorio)
+    const codigo = generarCodigoCorreo();
+    await this.mailCodeRepo.crear(
+      new EmailCode(
+        null,
+        usuario.id,
+        TIPO_RECUPERACION_CODIGO,
+        hashCodigoCorreo(usuario.id, codigo),
+        new Date(Date.now() + MINUTOS_CODIGO_RECUPERACION * 60 * 1000),
+      ),
+    );
+
     const urlFrontend = process.env.FRONTEND_URL || "http://localhost:5173";
     const enlace = `${urlFrontend}/restablecer-password?token=${token}`;
 
     try {
-      await this.emailSender.enviarEnlaceRecuperacion(usuario.correo, enlace);
+      await this.emailSender.enviarEnlaceRecuperacion(usuario.correo, enlace, {
+        codigo,
+        minutosVigencia: MINUTOS_CODIGO_RECUPERACION,
+      });
     } catch (error) {
       // No se propaga: un error distinto revelaría que el correo existe
       this.logger.error(`No se pudo enviar el correo a ${usuario.correo}`, error as Error);

@@ -37,6 +37,9 @@ export class LoginUseCase {
     if (usuario.estado === "pendiente") {
       throw new UnauthorizedException("Debes verificar tu correo con el código que te enviamos antes de iniciar sesión.");
     }
+    if (usuario.estado === "por_aprobar") {
+      throw new UnauthorizedException("Tu cuenta está pendiente de aprobación. Un administrador debe activarla antes de que puedas iniciar sesión.");
+    }
     if (usuario.estado !== "activo") {
       throw new UnauthorizedException("Tu cuenta está inactiva. Contacta al administrador.");
     }

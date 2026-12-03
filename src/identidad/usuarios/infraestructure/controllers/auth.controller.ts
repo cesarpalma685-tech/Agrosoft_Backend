@@ -2,7 +2,8 @@ import { Controller, Post, Body, HttpCode } from "@nestjs/common";
 import { Public } from "../security/public.decorator";
 import { SolicitarRecuperacionUseCase } from "../../aplication/use-cases/solicitar-recuperacion.usecase";
 import { RestablecerPasswordUseCase } from "../../aplication/use-cases/restablecer-password.usecase";
-import { RestablecerPasswordDto, SolicitarRecuperacionDto } from "../../aplication/dto/recuperar-password.dto";
+import { RestablecerConCodigoDto, RestablecerPasswordDto, SolicitarRecuperacionDto } from "../../aplication/dto/recuperar-password.dto";
+import { RestablecerConCodigoUseCase } from "../../aplication/use-cases/restablecer-con-codigo.usecase";
 import { LoginUseCase } from "../../aplication/use-cases/login.usecase";
 import { LoginDto } from "../../aplication/dto/login.dto";
 import { CreateUsuarioDto } from '../../aplication/dto/create-usuario.dto';
@@ -17,6 +18,7 @@ export class AuthController {
     private readonly verificacion: VerificacionCorreoService,
     private readonly solicitarRecuperacionUseCase: SolicitarRecuperacionUseCase,
     private readonly restablecerPasswordUseCase: RestablecerPasswordUseCase,
+    private readonly restablecerConCodigoUseCase: RestablecerConCodigoUseCase,
   ) {}
 
   @Post("login")
@@ -34,6 +36,13 @@ export class AuthController {
   @HttpCode(200)
   async resetPassword(@Body() dto: RestablecerPasswordDto) {
     return this.restablecerPasswordUseCase.ejecutar(dto.token, dto.passwordNueva);
+  }
+
+  // Agrosoft Escritorio: restablecer con el código de 6 caracteres del correo (la web usa reset-password con el enlace)
+  @Post("reset-password-codigo")
+  @HttpCode(200)
+  async resetPasswordCodigo(@Body() dto: RestablecerConCodigoDto) {
+    return this.restablecerConCodigoUseCase.ejecutar(dto.email, dto.codigo, dto.passwordNueva);
   }
 
   // Registro público: crea la cuenta pendiente y envía el código de 6 caracteres al correo

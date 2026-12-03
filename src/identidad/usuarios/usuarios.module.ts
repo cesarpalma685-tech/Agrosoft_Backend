@@ -25,6 +25,7 @@ import { AdminSeeder } from "./infraestructure/seeders/admin.seeder";
 import { EmailCodeModule } from "../mail-codes/mail-codes.module";
 import { SolicitarRecuperacionUseCase } from "./aplication/use-cases/solicitar-recuperacion.usecase";
 import { RestablecerPasswordUseCase } from "./aplication/use-cases/restablecer-password.usecase";
+import { RestablecerConCodigoUseCase } from "./aplication/use-cases/restablecer-con-codigo.usecase";
 import { EMAIL_SENDER_PORT } from "./aplication/ports/email-sender.port";
 import { NodemailerEmailService } from "./infraestructure/mail/nodemailer-email.service";
 
@@ -54,6 +55,7 @@ import { NodemailerEmailService } from "./infraestructure/mail/nodemailer-email.
     CambiarPasswordUseCase,
     SolicitarRecuperacionUseCase,
     RestablecerPasswordUseCase,
+    RestablecerConCodigoUseCase,
     { provide: EMAIL_SENDER_PORT, useClass: NodemailerEmailService },
     JwtStrategy,
     GestionUsuariosService,

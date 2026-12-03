@@ -30,6 +30,11 @@ export class UsuarioTypeOrmRepository extends UsuarioRepository {
     return orm ? this.aDominio(orm) : null;
   }
 
+  async buscarPorIdentificacion(identificacion: string): Promise<Usuario | null> {
+    const orm = await this.repo.findOne({ where: { identificacion }, withDeleted: true });
+    return orm ? this.aDominio(orm) : null;
+  }
+
   async listar(): Promise<Usuario[]> {
     const registros = await this.repo.find();
     return registros.map((r) => this.aDominio(r));
@@ -82,6 +87,7 @@ export class UsuarioTypeOrmRepository extends UsuarioRepository {
       rolId: usuario.rolId,
       estado: usuario.estado,
       lastLoginAt: usuario.lastLoginAt,
+      emailVerifiedAt: usuario.emailVerifiedAt,
       identificacion: usuario.identificacion,
     };
   }

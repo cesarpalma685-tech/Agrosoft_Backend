@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import * as bcrypt from "bcryptjs";
 import { EmailCodeRepository } from "../../../mail-codes/aplication/ports/mail-codes.repository";
 import { USUARIO_REPOSITORY, UsuarioRepository } from "../ports/usuario.repository";
-import { TIPO_RECUPERACION, hashToken } from "./solicitar-recuperacion.usecase";
+import { TIPO_RECUPERACION, TIPO_RECUPERACION_CODIGO, hashToken } from "./solicitar-recuperacion.usecase";
 
 @Injectable()
 export class RestablecerPasswordUseCase {
@@ -34,6 +34,12 @@ export class RestablecerPasswordUseCase {
 
     registro.usedAt = new Date();
     await this.mailCodeRepo.actualizar(registro);
+    // El código para el escritorio de la misma solicitud ya no sirve
+    const codigo = await this.mailCodeRepo.buscarUltimo(usuario.id!, TIPO_RECUPERACION_CODIGO);
+    if (codigo && !codigo.usedAt) {
+      codigo.usedAt = registro.usedAt;
+      await this.mailCodeRepo.actualizar(codigo);
+    }
 
     return { mensaje: "Contraseña restablecida correctamente" };
   }

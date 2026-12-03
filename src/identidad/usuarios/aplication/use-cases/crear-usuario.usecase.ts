@@ -87,6 +87,10 @@ export class CrearUsuarioUseCase {
     if (existente) {
       throw new ConflictException("Ya existe un usuario con ese correo");
     }
+    // Sin esta comprobación la restricción única de la base respondía 500
+    if (await this.repository.buscarPorIdentificacion(datos.identificacion)) {
+      throw new ConflictException("Ya existe un usuario con esa identificación");
+    }
 
     const rol = await this.rolRepository.buscarPorNombre(rolNombre);
     if (!rol) {

@@ -100,4 +100,17 @@ describe("LoginUseCase", () => {
       email: "ana@example.com",
     });
   });
+  it("no deja entrar a una cuenta registrada que espera aprobación", async () => {
+    const passwordHash = await bcrypt.hash("Correcta123!", 10);
+    usuarioRepository.buscarPorCorreo = jest
+      .fn()
+      .mockResolvedValue(
+        new Usuario(1, "Ana", "Perez", "123", "ana@example.com", passwordHash, 1, null, null, "por_aprobar", new Date(), null, new Date()),
+      );
+
+    await expect(loginUseCase.execute("ana@example.com", "Correcta123!")).rejects.toThrow(
+      new UnauthorizedException("Tu cuenta está pendiente de aprobación. Un administrador debe activarla antes de que puedas iniciar sesión."),
+    );
+    expect(authService.generateToken).not.toHaveBeenCalled();
+  });
 });
