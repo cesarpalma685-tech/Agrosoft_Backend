@@ -97,6 +97,10 @@ export class ActividadOrmEntity {
   @Column({ type: "varchar", default: "pendiente" })
   estado!: string;
 
+  // Prioridad en el calendario de tareas (baja, media, alta). Vacía = media.
+  @Column({ type: "varchar", nullable: true })
+  prioridad!: string | null;
+
   @Column({
     name: "creado_por_usuario_id",
     type: "int",

@@ -32,6 +32,25 @@ export class ActividadTypeOrmRepository extends ActividadRepositoryPort {
     return await this.findById(id);
   }
 
+  async contarDependencias(id: number): Promise<{ usosInsumos: number; servicios: number; cosechas: number }> {
+    const [fila] = await this.repository.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM actividades_insumos_uso u WHERE u."actividadId" = $1 AND u.deleted_at IS NULL) AS "usosInsumos",
+         (SELECT COUNT(*)::int FROM actividades_servicios s WHERE s."actividadId" = $1 AND s.deleted_at IS NULL) AS servicios,
+         (SELECT COUNT(*)::int FROM lotes_produccion l WHERE l.actividad_cosecha_id = $1 AND l.deleted_at IS NULL) AS cosechas`,
+      [id],
+    );
+    return {
+      usosInsumos: Number(fila?.usosInsumos ?? 0),
+      servicios: Number(fila?.servicios ?? 0),
+      cosechas: Number(fila?.cosechas ?? 0),
+    };
+  }
+
+  async softDelete(id: number): Promise<void> {
+    await this.repository.softDelete(id);
+  }
+
   async findById(id: number): Promise<Actividad | null> {
     const row = await this.repository.findOne({
       where: { id, deletedAt: IsNull() },

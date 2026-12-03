@@ -41,6 +41,7 @@ export class CrearLoteProduccionUseCase {
       observaciones: dto.observaciones?.trim() || null,
       creadoPorUsuarioId: usuarioId,
       cantidadKg: dto.cantidadKg,
+      unidadMedida: dto.unidadMedida ?? null,
       stockDisponibleKg: dto.cantidadKg,
       costoTotal,
       costoUnitarioKg: redondear(costoTotal / dto.cantidadKg),

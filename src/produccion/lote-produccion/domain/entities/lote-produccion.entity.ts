@@ -11,6 +11,7 @@ export class LoteProduccion {
   observaciones?: string | null;
   creadoPorUsuarioId?: number | null;
   cantidadKg!: number;
+  unidadMedida?: string | null;
   stockDisponibleKg!: number;
   costoUnitarioKg?: number;
   costoTotal?: number;

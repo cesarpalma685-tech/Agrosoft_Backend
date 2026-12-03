@@ -1,6 +1,7 @@
 import { Permiso } from "../../../identidad/usuarios/infraestructure/security/permiso.decorator";
-import { Body, Controller, Delete, Get, Headers, Param, ParseIntPipe, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Headers, Param, ParseIntPipe, Patch, Post, Query, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { MonitoreoIotService } from "../application/monitoreo.service";
+import { PuenteMqttService } from "../application/puente-mqtt.service";
 import { ActualizarSensorDto, CrearSensorDto, GuardarConfigDto, LecturaManualDto, ProbarConexionDto, RegistrarLecturaDto } from "../application/dto/monitoreo.dto";
 import { JwtAuthGuard } from "../../../identidad/usuarios/infraestructure/security/jwt-auth.guard";
 import { Public } from "../../../identidad/usuarios/infraestructure/security/public.decorator";
@@ -88,7 +89,28 @@ export class AlertasController {
 
 @Controller("iot-global-config")
 export class ConfigIotController {
-  constructor(private readonly servicio: MonitoreoIotService) {}
+  constructor(
+    private readonly servicio: MonitoreoIotService,
+    private readonly puente: PuenteMqttService,
+  ) {}
+
+  // Estado del puente MQTT con el broker de esta configuración (panel «Estado del broker»)
+  @Permiso("sensores.ver")
+  @Get(":id/estado")
+  estado(@Param("id", ParseIntPipe) id: number) {
+    return this.puente.estado(id);
+  }
+
+  // «Escuchar tópico»: último mensaje (≤ 30 s) o el siguiente que llegue, esperando como máximo «espera» segundos (1 a 12)
+  @UseGuards(JwtAuthGuard)
+  @Permiso("sensores.gestionar")
+  @Get("escuchar")
+  escuchar(@Query("topico") topico?: string, @Query("espera") espera?: string) {
+    const t = (topico ?? "").trim();
+    if (!t || /[#+]/.test(t)) throw new BadRequestException("Escribe un tópico MQTT sin comodines (# o +).");
+    const segundos = Math.min(Math.max(Number(espera) || 10, 1), 12);
+    return this.puente.escuchar(t, segundos * 1000);
+  }
 
   @Permiso("sensores.ver")
   @Get()

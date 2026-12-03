@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsDateString,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -12,6 +13,8 @@ import {
   Min,
   ValidateNested,
 } from "class-validator";
+
+export const PRIORIDADES = ["baja", "media", "alta"] as const;
 
 export class ResponsableActividadDto {
   @Type(() => Number) @IsInt()
@@ -70,6 +73,10 @@ export class CrearActividadDto {
   @IsOptional() @IsString()
   estado?: string;
 
+  // Prioridad en el calendario de tareas (si no se envía, media)
+  @IsOptional() @IsIn(PRIORIDADES, { message: `prioridad debe ser una de: ${PRIORIDADES.join(", ")}` })
+  prioridad?: string;
+
   @IsOptional() @IsInt() @Min(0)
   cantidadPlantas?: number;
 
@@ -100,6 +107,7 @@ class CamposActividadDto {
   @IsString() estado!: string;
   @IsDateString() fecha!: string;
   @IsInt() @Min(0) cantidadPlantas!: number;
+  @IsIn(PRIORIDADES, { message: `prioridad debe ser una de: ${PRIORIDADES.join(", ")}` }) prioridad!: string;
 }
 
 export class RegistrarServicioDto {

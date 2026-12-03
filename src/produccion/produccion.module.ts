@@ -7,6 +7,7 @@ import { LoteProduccionModule } from "./lote-produccion/lote-produccion.module";
 import { MovimientoProduccionModule } from "./movimiento-produccion/movimiento-produccion.module";
 
 import { ControlFitosanitarioModule } from "./control_fitosanitario/control-fitosanitario.module";
+import { TareaCalendarioModule } from "./tarea-calendario/tarea-calendario.module";
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { ControlFitosanitarioModule } from "./control_fitosanitario/control-fito
     EpaModule,
     LoteProduccionModule,
     MovimientoProduccionModule,
+    TareaCalendarioModule,
   ],
 })
 export class ProduccionModule {}

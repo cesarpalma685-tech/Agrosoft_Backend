@@ -7,6 +7,7 @@ import { SensorAlertasPersistence } from "../sensor_alertas/infrastructure/persi
 import { TiposSensoresOrmEntity } from "../tipos_sensores/infrastructure/persistence/tipos_sensores.orm-entity";
 import { IotGlobalConfigPersistence } from "../iot_global_config/infrastructure/persistence/iot_global_config.orm-entity";
 import { MonitoreoIotService } from "./application/monitoreo.service";
+import { PuenteMqttService } from "./application/puente-mqtt.service";
 import { AlertasController, ConfigIotController, LecturasController, SensoresController } from "./infrastructure/monitoreo.controllers";
 
 @Module({
@@ -21,6 +22,6 @@ import { AlertasController, ConfigIotController, LecturasController, SensoresCon
     ]),
   ],
   controllers: [SensoresController, LecturasController, AlertasController, ConfigIotController],
-  providers: [MonitoreoIotService],
+  providers: [MonitoreoIotService, PuenteMqttService],
 })
 export class MonitoreoIotModule {}

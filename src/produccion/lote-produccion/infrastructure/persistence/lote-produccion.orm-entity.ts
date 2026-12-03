@@ -84,6 +84,11 @@ export class LoteProduccionOrmEntity {
   @Column({ name: "cantidad_kg", type: "double precision" })
   cantidadKg!: number;
 
+  // Unidad en que se registró la cosecha (kg, toneladas, unidades, cajas). Vacía = kg.
+  // En unidades o cajas, cantidad_kg y stock_disponible_kg guardan esa cantidad (no hay conversión a kg).
+  @Column({ name: "unidad_medida", type: "varchar", nullable: true })
+  unidadMedida!: string | null;
+
   @Column({ name: "stock_disponible_kg", type: "double precision" })
   stockDisponibleKg!: number;
 

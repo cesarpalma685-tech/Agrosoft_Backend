@@ -12,6 +12,7 @@ export class Actividad {
   costoManoObra?: number;
   descripcion?: string;
   estado?: string;
+  prioridad?: string | null;
   creadoPorUsuarioId?: number;
   cantidadPlantas?: number;
   kgRecolectados?: number;

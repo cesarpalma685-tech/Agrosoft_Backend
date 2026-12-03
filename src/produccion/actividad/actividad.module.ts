@@ -10,6 +10,7 @@ import { UsosHerramientasModule } from "../../actividades_detalles/usos_herramie
 import { RegistrarServicioUseCase } from "./application/use-cases/registrar-servicio.use-case";
 import { ActividadesServiciosModule } from "../../actividades_detalles/actividades_servicios/actividades_servicios.module";
 import { ActualizarActividadUseCase } from "./application/use-cases/actualizar-actividad.use-case";
+import { EliminarActividadUseCase } from "./application/use-cases/eliminar-actividad.use-case";
 import { ActividadRepositoryPort } from "./application/ports/actividad.repository.port";
 import { ActividadTypeOrmRepository } from "./infrastructure/repositories/actividad.typeorm.repository";
 import { ActividadOrmEntity } from "./infrastructure/persistence/actividad.orm-entity";
@@ -43,6 +44,7 @@ import { ActividadesHerramientasModule } from "../../actividades_detalles/activi
     ActualizarActividadUseCase,
     CompletarActividadUseCase,
     RegistrarServicioUseCase,
+    EliminarActividadUseCase,
     { provide: ActividadRepositoryPort, useClass: ActividadTypeOrmRepository },
   ],
   exports: [ActividadRepositoryPort],

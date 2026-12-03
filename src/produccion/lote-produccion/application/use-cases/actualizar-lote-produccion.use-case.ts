@@ -24,6 +24,7 @@ export class ActualizarLoteProduccionUseCase {
     if (dto.responsable !== undefined) cambios.responsable = dto.responsable.trim() || null;
     if (dto.observaciones !== undefined) cambios.observaciones = dto.observaciones.trim() || null;
     if (dto.precioSugeridoKg !== undefined) cambios.precioSugeridoKg = dto.precioSugeridoKg;
+    if (dto.unidadMedida !== undefined) cambios.unidadMedida = dto.unidadMedida;
 
     // Cambiar los kg corrige el stock, sin bajar de lo que ya se vendió (RF7.5)
     if (dto.cantidadKg !== undefined && dto.cantidadKg !== actual.cantidadKg) {

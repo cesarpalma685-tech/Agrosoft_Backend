@@ -3,6 +3,7 @@ import { Type } from "class-transformer";
 import { IsDateString, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString, Min } from "class-validator";
 
 export const CALIDADES = ["excelente", "buena", "regular", "baja"] as const;
+export const UNIDADES_MEDIDA = ["kg", "toneladas", "unidades", "cajas"] as const;
 
 // El stock disponible, el costo total y el costo por kg los calcula el servidor.
 export class CrearLoteProduccionDto {
@@ -26,6 +27,10 @@ export class CrearLoteProduccionDto {
 
   @Type(() => Number) @IsNumber() @IsPositive()
   cantidadKg!: number;
+
+  // Unidad en que se registró (si no se envía, kg). En unidades o cajas, cantidadKg lleva esa cantidad.
+  @IsOptional() @IsIn(UNIDADES_MEDIDA, { message: `unidadMedida debe ser una de: ${UNIDADES_MEDIDA.join(", ")}` })
+  unidadMedida?: string;
 
   @IsOptional() @IsIn(CALIDADES, { message: `calidad debe ser una de: ${CALIDADES.join(", ")}` })
   calidad?: string;

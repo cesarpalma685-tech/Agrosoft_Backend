@@ -7,7 +7,7 @@ import { RolNombre } from "../../roles/domain/enums/rol-nombre.enum";
 export const MODULOS_PERMISOS = {
   usuarios: ["ver", "crear", "editar", "eliminar"],
   territorio: ["ver", "crear", "editar", "eliminar"],
-  actividades: ["ver", "crear", "editar"],
+  actividades: ["ver", "crear", "editar", "eliminar"],
   inventario: ["ver", "crear", "editar", "eliminar"],
   produccion: ["ver", "crear", "editar", "eliminar"],
   ventas: ["ver", "crear", "editar", "eliminar"],
@@ -42,6 +42,6 @@ export const PERMISOS_POR_DEFECTO: Record<RolNombre, string[]> = {
     ...VER_TECNICO.map((m) => `${m}.ver`),
     ...ESCRIBE_TECNICO.flatMap((m) => [`${m}.crear`, `${m}.editar`]),
     "sensores.tipos",
-  ].filter((clave) => CATALOGO_PERMISOS.some((p) => p.clave === clave)), // actividades no tiene "eliminar", etc.
+  ].filter((clave) => CATALOGO_PERMISOS.some((p) => p.clave === clave)), // finanzas no tiene "editar", etc.
   [RolNombre.APRENDIZ]: VER_APRENDIZ.map((m) => `${m}.ver`),
 };

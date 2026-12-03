@@ -2,6 +2,7 @@ import { Permiso } from "../../../../identidad/usuarios/infraestructure/security
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -15,6 +16,7 @@ import { ListarActividadUseCase } from "../../application/use-cases/listar-activ
 import { ActualizarActividadUseCase } from "../../application/use-cases/actualizar-actividad.use-case";
 import { RegistrarServicioUseCase } from "../../application/use-cases/registrar-servicio.use-case";
 import { CompletarActividadUseCase } from "../../application/use-cases/completar-actividad.use-case";
+import { EliminarActividadUseCase } from "../../application/use-cases/eliminar-actividad.use-case";
 import { ActualizarActividadDto, CompletarActividadDto, CrearActividadDto, RegistrarServicioDto } from "../../application/dto/crear-actividad.dto";
 import { JwtAuthGuard } from "../../../../identidad/usuarios/infraestructure/security/jwt-auth.guard";
 
@@ -28,6 +30,7 @@ export class ActividadController {
     private readonly actualizarActividadUseCase: ActualizarActividadUseCase,
     private readonly completarActividadUseCase: CompletarActividadUseCase,
     private readonly registrarServicioUseCase: RegistrarServicioUseCase,
+    private readonly eliminarActividadUseCase: EliminarActividadUseCase,
   ) {}
 
   // PROTEGIDO: el token dice quién registró la actividad
@@ -80,5 +83,13 @@ export class ActividadController {
     @Req() req: ReqUsuario,
   ) {
     return await this.actualizarActividadUseCase.execute(id, dto, Number(req.user.userId));
+  }
+
+  // PROTEGIDO: solo actividades pendientes sin insumos usados, servicios ni cosechas; libera lo reservado
+  @UseGuards(JwtAuthGuard)
+  @Permiso("actividades.eliminar")
+  @Delete(":id")
+  async eliminar(@Param("id", ParseIntPipe) id: number, @Req() req: ReqUsuario) {
+    return await this.eliminarActividadUseCase.execute(id, Number(req.user.userId));
   }
 }
