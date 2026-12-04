@@ -21,8 +21,10 @@ import { EMAIL_SENDER_PORT, EmailSenderPort } from "./ports/email-sender.port";
 import { USUARIO_REPOSITORY, UsuarioRepository } from "./ports/usuario.repository";
 
 export const TIPO_VERIFICACION = "verificacion_correo";
-/** Correo verificado en el registro público, a la espera de que un administrador active la cuenta. */
+/** Encargado técnico con el correo verificado, a la espera de que un administrador active la cuenta. */
 export const ESTADO_POR_APROBAR = "por_aprobar";
+/** El Aprendiz queda activo apenas verifica el correo: no necesita aprobación. */
+export const ESTADO_ACTIVO = "activo";
 const MINUTOS_VIGENCIA = 10;
 const MAX_INTENTOS = 5;
 const SEGUNDOS_ENTRE_ENVIOS = 60;
@@ -91,11 +93,17 @@ export class VerificacionCorreoService {
 
     registro.usedAt = new Date();
     await this.codigos.actualizar(registro);
-    // El registro público no da acceso directo: un administrador activa la cuenta desde Usuarios
-    usuario.estado = ESTADO_POR_APROBAR;
+    // El Aprendiz queda activo al verificar el correo; el Encargado técnico espera a que un administrador lo active
+    const rol = usuario.rolId !== null ? await this.roles.buscarPorId(usuario.rolId) : null;
+    const esAprendiz = rol?.nombre === RolNombre.APRENDIZ;
+    usuario.estado = esAprendiz ? ESTADO_ACTIVO : ESTADO_POR_APROBAR;
     usuario.emailVerifiedAt = new Date();
     await this.usuarios.actualizar(usuario);
-    return { mensaje: "Correo verificado. Un administrador revisará tu solicitud antes de activar el acceso." };
+    return {
+      mensaje: esAprendiz
+        ? "Correo verificado. Ya puedes iniciar sesión con tu cuenta."
+        : "Correo verificado. Un administrador revisará tu solicitud antes de activar el acceso.",
+    };
   }
 
   async reenviar(correoRaw: string): Promise<{ mensaje: string }> {
