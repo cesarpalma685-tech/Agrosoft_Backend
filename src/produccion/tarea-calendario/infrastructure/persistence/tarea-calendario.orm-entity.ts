@@ -1,4 +1,14 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from "typeorm";
+import { UsuarioOrmEntity } from "../../../../identidad/usuarios/infraestructure/persistence/usuario.orm-entity";
 
 /**
  * Tarea creada directamente en el Calendario del escritorio. No es una actividad: no tiene cultivo,
@@ -37,6 +47,10 @@ export class TareaCalendarioOrmEntity {
 
   @Column({ name: "creado_por_usuario_id", type: "int", nullable: true })
   creadoPorUsuarioId!: number | null;
+
+  @ManyToOne(() => UsuarioOrmEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "creado_por_usuario_id" })
+  creadoPorUsuario?: UsuarioOrmEntity | null;
 
   @CreateDateColumn({ name: "created_at" })
   createdAt!: Date;
