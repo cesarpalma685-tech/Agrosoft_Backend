@@ -9,4 +9,6 @@ export interface EmailSenderPort {
   ): Promise<void>;
   /** Envía el código de 6 caracteres con el que la persona confirma su correo. */
   enviarCodigoVerificacion(destinatario: string, codigo: string, minutosVigencia: number): Promise<void>;
+  /** Avisa a un administrador que un Encargado técnico verificó su correo y espera aprobación. */
+  enviarAvisoEncargadoPorAprobar(destinatario: string, solicitante: { nombre: string; correo: string }, enlace: string): Promise<void>;
 }

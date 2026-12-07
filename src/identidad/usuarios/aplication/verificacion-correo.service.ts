@@ -19,6 +19,7 @@ import { CreateUsuarioDto } from "./dto/create-usuario.dto";
 import { CrearUsuarioUseCase } from "./use-cases/crear-usuario.usecase";
 import { EMAIL_SENDER_PORT, EmailSenderPort } from "./ports/email-sender.port";
 import { USUARIO_REPOSITORY, UsuarioRepository } from "./ports/usuario.repository";
+import { AvisoSolicitudAccesoService } from "./aviso-solicitud-acceso.service";
 
 export const TIPO_VERIFICACION = "verificacion_correo";
 /** Encargado técnico con el correo verificado, a la espera de que un administrador active la cuenta. */
@@ -48,6 +49,7 @@ export class VerificacionCorreoService {
     private readonly codigos: EmailCodeRepository,
     private readonly roles: RolRepository,
     @Inject(EMAIL_SENDER_PORT) private readonly correo: EmailSenderPort,
+    private readonly avisos: AvisoSolicitudAccesoService,
   ) {}
 
   /** Registro público: la cuenta queda "pendiente" hasta confirmar el correo con el código. */
@@ -99,6 +101,12 @@ export class VerificacionCorreoService {
     usuario.estado = esAprendiz ? ESTADO_ACTIVO : ESTADO_POR_APROBAR;
     usuario.emailVerifiedAt = new Date();
     await this.usuarios.actualizar(usuario);
+    if (!esAprendiz) {
+      // Sin await: la persona recibe la respuesta de inmediato aunque el correo a los administradores tarde.
+      void this.avisos.encargadoPorAprobar(usuario).catch((e: any) =>
+        this.logger.warn(`No se pudo avisar a los administradores: ${e?.message ?? e}`),
+      );
+    }
     return {
       mensaje: esAprendiz
         ? "Correo verificado. Ya puedes iniciar sesión con tu cuenta."

@@ -28,12 +28,15 @@ import { RestablecerPasswordUseCase } from "./aplication/use-cases/restablecer-p
 import { RestablecerConCodigoUseCase } from "./aplication/use-cases/restablecer-con-codigo.usecase";
 import { EMAIL_SENDER_PORT } from "./aplication/ports/email-sender.port";
 import { NodemailerEmailService } from "./infraestructure/mail/nodemailer-email.service";
+import { NotificacionModule } from "../notificaciones/notificaciones.module";
+import { AvisoSolicitudAccesoService } from "./aplication/aviso-solicitud-acceso.service";
 
 @Module({
   imports: [
     PassportModule,
     RolModule,
     EmailCodeModule,
+    NotificacionModule,
     TypeOrmModule.forFeature([UsuarioOrmEntity, RolOrmEntity]),
     // registerAsync: el secreto se lee cuando ConfigModule ya cargó el .env.
     // Con register() se leía al importar el archivo (antes del .env), así que
@@ -60,6 +63,7 @@ import { NodemailerEmailService } from "./infraestructure/mail/nodemailer-email.
     JwtStrategy,
     GestionUsuariosService,
     VerificacionCorreoService,
+    AvisoSolicitudAccesoService,
     AdminGuard,
     AdminSeeder,
     {

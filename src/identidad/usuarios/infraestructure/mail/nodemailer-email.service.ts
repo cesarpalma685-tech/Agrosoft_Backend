@@ -82,4 +82,31 @@ export class NodemailerEmailService implements EmailSenderPort {
     });
     if (!enviado) this.logger.warn(`SMTP no configurado. Código de verificación para ${destinatario}: ${codigo}`);
   }
+
+  async enviarAvisoEncargadoPorAprobar(destinatario: string, solicitante: { nombre: string; correo: string }, enlace: string): Promise<void> {
+    // El nombre y el correo los escribe quien se registra: se escapan para que no puedan inyectar HTML en el correo.
+    const nombre = escaparHtml(solicitante.nombre);
+    const correo = escaparHtml(solicitante.correo);
+    const enviado = await this.enviar({
+      to: destinatario,
+      subject: "Nuevo encargado técnico por aprobar · AGROSOFT",
+      text: `${solicitante.nombre} (${solicitante.correo}) verificó su correo y solicita acceso como Encargado técnico.\n\nRevisa la solicitud en Usuarios para aprobarla:\n${enlace}`,
+      html: `
+        <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#0f172a">
+          <h2 style="color:#15803d">AGROSOFT</h2>
+          <p><strong>${nombre}</strong> (${correo}) verificó su correo y solicita acceso como <strong>Encargado técnico</strong>.</p>
+          <p>No podrá iniciar sesión hasta que un administrador apruebe su cuenta.</p>
+          <p>
+            <a href="${enlace}" style="display:inline-block;background:#15803d;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:bold">
+              Ir a Usuarios
+            </a>
+          </p>
+          <p style="font-size:13px;color:#64748b">Si no reconoces a esta persona, no apruebes la cuenta.</p>
+        </div>`,
+    });
+    if (!enviado) this.logger.warn(`SMTP no configurado. Aviso para ${destinatario}: ${solicitante.correo} espera aprobación.`);
+  }
 }
+
+const escaparHtml = (texto: string) =>
+  texto.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);

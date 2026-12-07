@@ -8,6 +8,9 @@ import { EmailCodeRepository } from "../../mail-codes/aplication/ports/mail-code
 import { CrearUsuarioUseCase } from "./use-cases/crear-usuario.usecase";
 import { RolRepository } from "../../roles/aplication/ports/rol.repository";
 import { EmailSenderPort } from "./ports/email-sender.port";
+import { AvisoSolicitudAccesoService } from "./aviso-solicitud-acceso.service";
+
+const avisosFalsos = () => ({ encargadoPorAprobar: jest.fn().mockResolvedValue(undefined) }) as unknown as AvisoSolicitudAccesoService & { encargadoPorAprobar: jest.Mock };
 
 describe("VerificacionCorreoService.verificar", () => {
   it("con el código correcto deja la cuenta por aprobar (no activa) y guarda la fecha de verificación", async () => {
@@ -20,7 +23,7 @@ describe("VerificacionCorreoService.verificar", () => {
       actualizar: jest.fn(),
     } as unknown as EmailCodeRepository;
     const servicio = new VerificacionCorreoService(
-      usuarios, {} as CrearUsuarioUseCase, codigos, {} as RolRepository, {} as EmailSenderPort,
+      usuarios, {} as CrearUsuarioUseCase, codigos, {} as RolRepository, {} as EmailSenderPort, avisosFalsos(),
     );
 
     const respuesta = await servicio.verificar("sofia@agrosoft.co", "ab3k9z");
@@ -40,20 +43,23 @@ describe("VerificacionCorreoService.verificar", () => {
       actualizar: jest.fn(),
     } as unknown as EmailCodeRepository;
     const roles = { buscarPorId: jest.fn().mockResolvedValue(new Rol(2, rolNombre, "", true, "activo")) } as unknown as RolRepository;
-    const servicio = new VerificacionCorreoService(usuarios, {} as CrearUsuarioUseCase, codigos, roles, {} as EmailSenderPort);
+    const avisos = avisosFalsos();
+    const servicio = new VerificacionCorreoService(usuarios, {} as CrearUsuarioUseCase, codigos, roles, {} as EmailSenderPort, avisos);
     const respuesta = await servicio.verificar("luis@agrosoft.co", "AB3K9Z");
-    return { respuesta, actualizar };
+    return { respuesta, actualizar, avisos, usuario };
   };
 
-  it("el Aprendiz queda activo al verificar el correo, sin aprobación del administrador", async () => {
-    const { respuesta, actualizar } = await verificarConRol(RolNombre.APRENDIZ);
+  it("el Aprendiz queda activo al verificar el correo, sin aprobación ni aviso al administrador", async () => {
+    const { respuesta, actualizar, avisos } = await verificarConRol(RolNombre.APRENDIZ);
     expect(respuesta.mensaje).toBe("Correo verificado. Ya puedes iniciar sesión con tu cuenta.");
     expect(actualizar).toHaveBeenCalledWith(expect.objectContaining({ estado: ESTADO_ACTIVO }));
+    expect(avisos.encargadoPorAprobar).not.toHaveBeenCalled();
   });
 
-  it("el Encargado técnico sigue por aprobar al verificar el correo", async () => {
-    const { respuesta, actualizar } = await verificarConRol(RolNombre.ENCARGADO_TECNICO);
+  it("el Encargado técnico sigue por aprobar y se avisa a los administradores", async () => {
+    const { respuesta, actualizar, avisos, usuario } = await verificarConRol(RolNombre.ENCARGADO_TECNICO);
     expect(respuesta.mensaje).toBe("Correo verificado. Un administrador revisará tu solicitud antes de activar el acceso.");
     expect(actualizar).toHaveBeenCalledWith(expect.objectContaining({ estado: ESTADO_POR_APROBAR }));
+    expect(avisos.encargadoPorAprobar).toHaveBeenCalledWith(usuario);
   });
 });
