@@ -5,6 +5,7 @@ services:
     ports:
       - "5432:5432"
     environment:
+      WEBHOOK_URL: ${WEBHOOK_URL}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     container_name: agrosoft_v2
