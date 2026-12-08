@@ -6,6 +6,8 @@ import {
   IsNumber,
   IsOptional,
   Min,
+  IsString,
+  MaxLength,
 } from "class-validator";
 import { ETAPAS_CULTIVO } from "../../domain/entities/balance-hidrico.entity";
 
@@ -83,4 +85,10 @@ export class GuardarBalanceHidricoDto {
   @IsOptional()
   @IsIn(["sensores", "open-meteo"])
   fuenteClima?: string;
+
+  /** Solo para cultivos sin especie: valores aproximados usados (p. ej. «Grupo: hortalizas pequeñas»). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  baseCalculo?: string;
 }

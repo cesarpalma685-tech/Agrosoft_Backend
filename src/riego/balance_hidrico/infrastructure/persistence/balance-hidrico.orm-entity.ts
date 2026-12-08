@@ -89,6 +89,15 @@ export class BalanceHidricoOrmEntity {
   @Column({ name: "litros_recomendados", type: "int", default: 0 })
   litrosRecomendados!: number;
 
+  // Si el cultivo no tiene especie: con qué valores aproximados se calculó (grupo FAO-56 o estimación general)
+  @Column({
+    name: "base_calculo",
+    type: "varchar",
+    length: 120,
+    nullable: true,
+  })
+  baseCalculo!: string | null;
+
   // sensores | open-meteo
   @Column({
     name: "fuente_clima",

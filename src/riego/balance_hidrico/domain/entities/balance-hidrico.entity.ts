@@ -36,6 +36,7 @@ export class BalanceHidrico {
   laminaBrutaMm!: number;
   litrosRecomendados!: number;
   fuenteClima!: string;
+  baseCalculo?: string | null;
   estado!: EstadoBalance;
   createdAt!: Date;
   updatedAt!: Date;

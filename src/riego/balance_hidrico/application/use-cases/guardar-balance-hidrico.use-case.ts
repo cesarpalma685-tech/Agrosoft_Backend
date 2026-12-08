@@ -68,21 +68,29 @@ export class GuardarBalanceHidricoUseCase {
     nombreCultivo: string,
     encargadoId: number | null,
   ): Promise<void> {
-    const litros = balance.litrosRecomendados.toLocaleString("es-CO");
+    const litros = Number(balance.litrosRecomendados ?? 0);
+    const cantidad =
+      litros > 0
+        ? `${litros.toLocaleString("es-CO")} litros (${balance.laminaBrutaMm} mm)`
+        : `${balance.laminaBrutaMm} mm de agua (el lote no tiene área registrada para pasarlo a litros)`;
+    const aproximado = balance.baseCalculo
+      ? ` Cálculo aproximado: el cultivo no tiene especie asignada y se usaron los valores de «${balance.baseCalculo}».`
+      : "";
     await this.notificador.aRoles(
       [RolNombre.ADMINISTRADOR],
       {
         titulo: `Riego recomendado: ${nombreCultivo}`,
         mensaje:
           `El suelo de «${nombreCultivo}» llegó a su límite de humedad. ` +
-          `Se recomienda aplicar ${litros} litros (${balance.laminaBrutaMm} mm). ` +
-          `Apruébalo u omítelo en la sección de riego.`,
+          `Se recomienda aplicar ${cantidad}. ` +
+          `Apruébalo u omítelo en la sección de riego.` +
+          aproximado,
         tipo: "riego_pendiente",
         metadata: {
           balanceId: balance.id,
           cultivoId: balance.cultivoId,
           fecha: balance.fecha,
-          litros: balance.litrosRecomendados,
+          litros,
         },
         clave: `riego-${balance.cultivoId}-${balance.fecha}`,
       },
