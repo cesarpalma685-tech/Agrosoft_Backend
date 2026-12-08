@@ -18,6 +18,7 @@ import { CatalogosModule } from "./catalogos/catalogos.module";
 import { ProduccionActividadesModule } from "./actividades_detalles/produccion_actividades.module";
 import { RiegoModule } from "./riego/riego.module";
 import { TelegramModule } from "./telegram/telegram.module";
+import { AsistenteModule } from "./asistente/asistente.module";
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { TelegramModule } from "./telegram/telegram.module";
     AvisosProgramadosModule,
     RiegoModule,
     TelegramModule,
+    AsistenteModule,
   ],
   controllers: [],
   // Orden importante: primero se autentica (JWT) y luego se valida el rol (@Roles).
