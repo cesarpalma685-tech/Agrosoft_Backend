@@ -18,6 +18,7 @@ import { CreateUsuarioDto } from "../../aplication/dto/create-usuario.dto";
 import { CambiarPasswordDto } from "../../aplication/dto/cambiar-password.dto";
 import { CambiarPasswordUseCase } from "../../aplication/use-cases/cambiar-password.usecase";
 import { JwtAuthGuard } from "../security/jwt-auth.guard";
+import { Permiso } from "../security/permiso.decorator";
 
 @Controller("usuarios")
 export class UsuariosController {
@@ -34,6 +35,8 @@ export class UsuariosController {
     return this.gestion.listar();
   }
 
+  // PROTEGIDO: requiere el permiso usuarios.crear (el registro público va por /auth/register)
+  @Permiso("usuarios.crear")
   @Post()
   create(@Body() dto: CreateUsuarioDto) {
     return this.crearUsuario.ejecutar(dto);
